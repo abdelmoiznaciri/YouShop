@@ -1,2 +1,2 @@
 CREATE DATABASE IF NOT EXISTS YouShop CHARACTER SET utf8mb4;
-USE YouShop;
+USE YouShop;    
