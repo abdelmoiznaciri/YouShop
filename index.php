@@ -1,5 +1,7 @@
 <?php
-include("database.php")
+include("insertion.php");
+include("successErrorMessage.php");
+include("database.php");
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -30,24 +32,24 @@ include("database.php")
             <h2 class="text-lg font-semibold border-b pb-2">Gestion des catégories</h2>
 
             <!-- Message de confirmation (statique) -->
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded text-sm">
-                Le nom et description de la catégorie est obligatoire.
-            </div>
-
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded text-sm">
+            
+            <div class="<?= $Success ?> bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded text-sm">
                 Catégorie ajoutée avec succès.
             </div>
 
+            <div class="<?= $Error ?> bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded text-sm">
+                Le nom et description de la catégorie est obligatoire.
+            </div>
             <!-- Formulaire -->
-            <form class="space-y-3">
+            <form class="space-y-3" action="index.php" method="post">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium mb-1">Nom de la catégorie </label>
-                        <input type="text" required placeholder="Ex: Électronique" class="w-full border rounded px-3 py-2 text-sm">
+                        <input type="text" placeholder="Ex: Électronique" class="w-full border rounded px-3 py-2 text-sm" name="nom">
                     </div>
                     <div>
                         <label class="block text-sm font-medium mb-1">Description</label>
-                        <input type="text" placeholder="Brève description" class="w-full border rounded px-3 py-2 text-sm">
+                        <input type="text" placeholder="Brève description" class="w-full border rounded px-3 py-2 text-sm" name="description">
                     </div>
                 </div>
                 <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700">
@@ -67,24 +69,17 @@ include("database.php")
                         </tr>
                     </thead>
                     <tbody>
+                        <?php foreach ($categories as $categorie): ?>
                         <tr class="border-b">
-                            <td class="p-2 border-r">1</td>
-                            <td class="p-2 border-r font-medium">Électronique</td>
-                            <td class="p-2 border-r">Téléphones, ordinateurs et accessoires</td>
+                            <td class="p-2 border-r"><?= $categorie["id"] ?></td>
+                            <td class="p-2 border-r font-medium"><?= $categorie["nom"] ?></td>
+                            <td class="p-2 border-r"><?= $categorie["description"] ?></td>
                             <td class="p-2 space-x-2">
                                 <button class="text-blue-600 hover:underline">Modifier</button>
                                 <button class="text-red-600 hover:underline">Supprimer</button>
                             </td>
                         </tr>
-                        <tr class="border-b">
-                            <td class="p-2 border-r">2</td>
-                            <td class="p-2 border-r font-medium">Vêtements</td>
-                            <td class="p-2 border-r">Mode homme et femme</td>
-                            <td class="p-2 space-x-2">
-                                <button class="text-blue-600 hover:underline">Modifier</button>
-                                <button class="text-red-600 hover:underline">Supprimer</button>
-                            </td>
-                        </tr>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
@@ -125,22 +120,16 @@ include("database.php")
                         </tr>
                     </thead>
                     <tbody>
+                        <?php foreach ($tags as $tag): ?>
                         <tr class="border-b">
-                            <td class="p-2 border-r">1</td>
-                            <td class="p-2 border-r"><span class="bg-gray-200 px-2 py-0.5 rounded text-xs">Nouveau</span></td>
+                            <td class="p-2 border-r"><?= $tag['id'] ?></td>
+                            <td class="p-2 border-r"><span class="bg-gray-200 px-2 py-0.5 rounded text-xs"><?= $tag['nom'] ?></span></td>
                             <td class="p-2 space-x-2">
                                 <button class="text-blue-600 hover:underline">Modifier</button>
                                 <button class="text-red-600 hover:underline">Supprimer</button>
                             </td>
                         </tr>
-                        <tr class="border-b">
-                            <td class="p-2 border-r">2</td>
-                            <td class="p-2 border-r"><span class="bg-gray-200 px-2 py-0.5 rounded text-xs">Promo</span></td>
-                            <td class="p-2 space-x-2">
-                                <button class="text-blue-600 hover:underline">Modifier</button>
-                                <button class="text-red-600 hover:underline">Supprimer</button>
-                            </td>
-                        </tr>
+                        <?php endforeach; ?>    
                     </tbody>
                 </table>
             </div>
@@ -172,21 +161,72 @@ include("database.php")
                         <label class="block text-sm font-medium mb-1">Catégorie *</label>
                         <select required class="w-full border rounded px-3 py-2 text-sm bg-white">
                             <option value="">-- Choisir une catégorie --</option>
-                            <option value="1">Électronique</option>
-                            <option value="2">Vêtements</option>
+                            <option value="Smartphones">Smartphones</option>
+                            <option value="Informatique">Informatique</option>
+                            <option value="Gaming">Gaming</option>
+                            <option value="Audio">Audio</option>
+                            <option value="Accessoires">Accessoires</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-sm font-medium mb-1">Tags</label>
                         <div class="flex flex-wrap gap-4 py-2 text-sm">
                             <label class="inline-flex items-center gap-1">
-                                <input type="checkbox" name="tags[]" value="1"> Nouveau
+                                <input type="checkbox" name="tags[]" value="Nouveau"> Nouveau
                             </label>
                             <label class="inline-flex items-center gap-1">
-                                <input type="checkbox" name="tags[]" value="2"> Promo
+                                <input type="checkbox" name="tags[]" value="Best-seller"> Best-seller
                             </label>
                             <label class="inline-flex items-center gap-1">
-                                <input type="checkbox" name="tags[]" value="3"> Populaire
+                                <input type="checkbox" name="tags[]" value="Promotion"> Promotion
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Exclusivité"> Exclusivité
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Haut de gamme"> Haut de gamme
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Petit prix"> Petit prix
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Livraison gratuite"> Livraison gratuite
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Édition limitée"> Édition limitée
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Recommandé"> Recommandé
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Sans fil"> Sans fil
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Bluetooth"> Bluetooth
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Rechargeable"> Rechargeable
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Haute performance"> Haute performance
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Écoresponsable"> Écoresponsable
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Professionnel"> Professionnel
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Compact"> Compact
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Compatible PC"> Compatible PC
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Garantie 2 ans"> Garantie 2 ans
+                            </label>
+                            <label class="inline-flex items-center gap-1">
+                                <input type="checkbox" name="tags[]" value="Stock limité"> Stock limité
                             </label>
                         </div>
                     </div>
@@ -217,21 +257,22 @@ include("database.php")
                         </tr>
                     </thead>
                     <tbody>
-                        <tr class="border-b">
-                            <td class="p-2 border-r">1</td>
-                            <td class="p-2 border-r font-medium">Casque Bluetooth</td>
-                            <td class="p-2 border-r">Électronique</td>
-                            <td class="p-2 border-r space-x-1">
-                                <span class="bg-gray-200 px-2 py-0.5 rounded text-xs">Nouveau</span>
-                                <span class="bg-gray-200 px-2 py-0.5 rounded text-xs">Promo</span>
-                            </td>
-                            <td class="p-2 border-r">450.00 MAD</td>
-                            <td class="p-2 border-r">15</td>
-                            <td class="p-2 space-x-2">
-                                <button class="text-blue-600 hover:underline">Modifier</button>
-                                <button class="text-red-600 hover:underline">Supprimer</button>
-                            </td>
-                        </tr>
+                        <?php foreach ($produits as $produit): ?>
+                            <tr class="border-b">
+                                <td class="p-2 border-r"><?= $produit["id"] ?></td>
+                                <td class="p-2 border-r font-medium"><?= $produit["nom"] ?></td>
+                                <td class="p-2 border-r"><?= $produit["categorie_name"] ?></td>
+                                <td class="p-2 border-r space-x-1">
+                                    <span class="bg-gray-200 px-2 py-0.5 rounded text-xs"><?= $produit["tags"] ?></span>
+                                </td>
+                                <td class="p-2 border-r"><?= $produit["prix"] ?></td>
+                                <td class="p-2 border-r"><?= $produit["quantité_en_stock"] ?></td>
+                                <td class="p-2 space-x-2">
+                                    <button class="text-blue-600 hover:underline">Modifier</button>
+                                    <button class="text-red-600 hover:underline">Supprimer</button>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>

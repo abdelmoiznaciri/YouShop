@@ -11,25 +11,23 @@ try {
         $username,
         $password
     );
-    $connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    $selectionTableCategories = $connection -> query("SELECT * FROM categories");
-    $categories = $selectionTableCategories -> fetchAll(PDO::FETCH_ASSOC);
-    
-    $selectionTableTags = $connection -> query("SELECT * FROM tags");
-    $tags = $selectionTableTags -> fetchAll(PDO::FETCH_ASSOC);
-    
-    // $selectionTableProduits = $connection -> query("SELECT produits.*, categories.nom AS categorie_name FROM produits INNER JOIN categories ON produits.categorie_id = categories.id;");
-    $selectionTableProduits = $connection -> query("SELECT produits.* , categories.nom AS categorie_name FROM produits INNER JOIN categories ON produits.categories_id = categories.id");
-    $produits = $selectionTableProduits -> fetchAll(PDO::FETCH_ASSOC);
+    $categoriesSelectQuery = "SELECT * FROM categories";
+    $selectionTableCategories = $connection->prepare($categoriesSelectQuery);
+    $selectionTableCategories->execute();
+    $categories = $selectionTableCategories->fetchAll(PDO::FETCH_ASSOC);
 
-    foreach($produits as $produit){
-        echo "nom : " .  $produit["nom"] . ' - '. $produit["categorie_name"] .'<br>';
-    }
-    
-    echo "<br>successful";
+    $tagsSelectQuery = "SELECT * FROM tags";
+    $selectionTableTags = $connection->prepare($tagsSelectQuery);
+    $selectionTableTags->execute();
+    $tags = $selectionTableTags->fetchAll(PDO::FETCH_ASSOC);
+
+    $produitsSelectQuery = "SELECT produits.*, categories.nom AS categorie_name, GROUP_CONCAT(DISTINCT tags.nom SEPARATOR ', ') AS tags FROM produits INNER JOIN categories ON produits.categories_id = categories.id LEFT JOIN produitstags ON produits.id = produitstags.produits_id LEFT JOIN tags ON produitstags.tags_id = tags.id GROUP BY produits.id";
+    $selectionTableProduits = $connection->prepare($produitsSelectQuery);
+    $selectionTableProduits->execute();
+    $produits = $selectionTableProduits->fetchAll(PDO::FETCH_ASSOC);
 
 
 } catch (PDOException $e) {
-    echo "Connection failed";
+    echo "Connection failed".$e->getMessage();
 }
