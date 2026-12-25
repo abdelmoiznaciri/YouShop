@@ -1,5 +1,5 @@
 <?php
-include("insertion.php");
+include("insertionCategorie.php");
 include("successErrorMessage.php");
 include("database.php");
 ?>
